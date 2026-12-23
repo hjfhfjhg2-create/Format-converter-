@@ -14,8 +14,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
-      - run: gradle assembleDebug --stacktrace
+      - name: Build
+        run: |
+          root=.
+          if ls *.zip >/dev/null 2>&1; then unzip -oq "$(ls *.zip | head -n1)" -d _src; root=_src; fi
+          f=$(find $root -name settings.gradle.kts | head -n1)
+          if [ -z "$f" ]; then echo "PROJECT FILES NOT FOUND"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Mohawel-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
